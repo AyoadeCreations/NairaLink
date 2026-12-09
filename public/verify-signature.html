@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>NairaLink · wallet signature test</title>
+<body style="font:15px system-ui;padding:28px;max-width:720px;line-height:1.5">
+<h1 style="font-size:22px">NairaLink wallet signature test</h1>
+<p id="status">Looking for a wallet…</p>
+<p><strong>Message:</strong> <code id="msg">NairaLink wallet signature test</code></p>
+<p><strong>Signature:</strong><br><code id="sig" style="word-break:break-all;font-size:13px"></code></p>
+<script type="module">
+const out = (id, t) => { document.getElementById(id).textContent = t; };
+try {
+  const utils = await import("https://cdn.jsdelivr.net/npm/@solana/wallet-standard-util@1/+esm");
+  const bs58 = (await import("https://cdn.jsdelivr.net/npm/bs58@6/+esm")).default;
+  const all = [];
+  for (const w of utils.getWallets()) for (const a of w.accounts) all.push({ w, a });
+  if (!all.length) throw new Error("No Solana wallet found. Install Phantom or Solflare and reload.");
+  out("status", "Found: " + all[0].w.name + " — requesting signature…");
+  const [feat, res] = await utils.signMessage(all, new TextEncoder().encode("NairaLink wallet signature test"));
+  const sig = feat.signMessage ? bs58.encode(res.signature) : res.signature.toString("base64");
+  out("sig", sig);
+  try { await navigator.clipboard.writeText(sig); out("status", "Signed with " + all[0].w.name + ". Signature copied to clipboard."); }
+  catch { out("status", "Signed with " + all[0].w.name + ". Select the signature and copy it."); }
+} catch (e) { out("status", "Error: " + (e && e.message ? e.message : String(e))); }
+</script>
