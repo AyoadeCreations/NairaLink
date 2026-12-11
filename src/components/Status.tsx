@@ -38,5 +38,5 @@ export function CheckList({ checks }: { checks: QuoteCheck[] }) {
 export function VerdictPill({ verdict }: { verdict: "go" | "caution" | "blocked" }) {
   if (verdict === "go") return <span className="chip chip-green">Safe to pay</span>;
   if (verdict === "caution") return <span className="chip chip-amber">Pay, but know this</span>;
-  return <span className="chip chip-red">Can't settle this</span>;
+  return <span className="chip chip-red">Can't pay with this</span>;
 }

@@ -28,7 +28,7 @@ export function ReceiptCard({
         </p>
         {payment.sandbox ? (
           <p className="tiny" style={{ color: "var(--amber)", marginTop: 10 }}>
-            Sandbox receipt · no funds moved
+            Test receipt · no funds moved
           </p>
         ) : null}
       </div>
@@ -68,7 +68,7 @@ export function ReceiptCard({
             </a>
           ) : onReset ? (
             <button className="btn btn-primary btn-block" onClick={onReset} disabled={resetting} type="button">
-              {resetting ? "Resetting…" : "Run the sandbox again"}
+              {resetting ? "Resetting…" : "Try it again"}
               {!resetting ? <RotateCcw size={15} /> : null}
             </button>
           ) : null}

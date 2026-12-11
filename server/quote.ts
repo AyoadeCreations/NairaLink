@@ -144,7 +144,7 @@ function rateChecks(rate: MarketRate, sandbox: boolean): QuoteCheck[] {
       "Naira rate",
       stale
         ? sandbox
-          ? "Using a sandbox rate snapshot — live rate unavailable."
+          ? "Using a cached test rate — live rate unavailable."
           : "We could not lock a live naira rate."
         : `₦${rate.ngnPerUsd.toLocaleString("en-NG", {
             minimumFractionDigits: 2,
@@ -415,7 +415,7 @@ export async function buildQuote(
 
   if (sandbox && !pool) {
     pool = poolFromFixture(tokenMint);
-    if (pool) dataNotes.push("Sandbox pool snapshot is being used for this token.");
+    if (pool) dataNotes.push("A cached test pool snapshot is being used for this token.");
   }
 
   const priceUsd =
@@ -510,7 +510,7 @@ export async function buildQuote(
   }
 
   if (sandbox) {
-    checks.push(check("sandbox", "Sandbox", "No funds move. This is a demo payment.", "good"));
+    checks.push(check("sandbox", "Test payment", "No funds move. This is a simulated payment.", "good"));
   }
 
   const verdict = verdictFromChecks(checks);

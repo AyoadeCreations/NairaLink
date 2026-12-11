@@ -324,7 +324,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
           <p className="lede">{error || "This payment link does not exist or has been removed."}</p>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <Link className="btn btn-primary" to="/">Back home</Link>
-            <Link className="btn btn-ghost" to="/pay/demo">Try the sandbox</Link>
+            <Link className="btn btn-ghost" to="/pay/demo">Try a sample payment</Link>
           </div>
         </div>
       </main>
@@ -345,7 +345,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
           </Link>
           <div className="row" style={{ gap: 8 }}>
             {invoice.sandbox ? (
-              <span className="chip chip-green"><FlaskConical size={13} /> Sandbox</span>
+              <span className="chip chip-green"><FlaskConical size={13} /> Test payment</span>
             ) : invoice.status === "paid" ? (
               <span className="chip chip-green"><Check size={13} /> Paid</span>
             ) : wallet.address ? (
@@ -453,7 +453,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
                   This invoice has been settled. Ask {merchant.name} for a new checkout link if you
                   need to pay again.
                 </p>
-                <Link className="btn btn-ghost" to="/pay/demo">Try the sandbox</Link>
+                <Link className="btn btn-ghost" to="/pay/demo">Try a sample payment</Link>
               </div>
             ) : quote && selected ? (
               <QuotePanel
@@ -560,7 +560,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
                 <div className="data-foot" style={{ marginTop: 16 }}>
                   <span className="data-tag">Live market price</span>
                   <span className="data-tag data-tag-neutral">90-second quote</span>
-                  <span className="data-tag data-tag-neutral">No custody</span>
+                  <span className="data-tag data-tag-neutral">Direct to merchant</span>
                 </div>
               </div>
             )}
@@ -569,7 +569,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
         </div>
 
         <div className="checkout-footer-note">
-          <ShieldCheck size={14} /> Your wallet approves the payment. NairaLink does not take custody of funds.
+          <ShieldCheck size={14} /> Your wallet approves the payment. NairaLink never holds your funds.
         </div>
       </div>
 
@@ -620,7 +620,7 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
             to="/pay/demo"
             onClick={() => setInstallOpen(false)}
           >
-            Try the sandbox instead
+            Try a sample payment instead
           </Link>
           <p className="tiny faint" style={{ textAlign: "center", marginTop: 12 }}>
             NairaLink will never ask for your seed phrase.

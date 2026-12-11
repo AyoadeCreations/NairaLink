@@ -68,7 +68,7 @@ export function ShareInvoiceSheet({
 
       <div className="alert alert-amber" style={{ marginTop: 14 }}>
         {invoice.sandbox
-          ? "This is a sandbox link. Live prices, simulated settlement — safe to share for a demo."
+          ? "This is a test link. Live prices, simulated settlement — no funds move."
           : "The customer will see the naira amount and the exact token cost before signing."}
       </div>
     </Sheet>

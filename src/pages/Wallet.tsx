@@ -29,7 +29,7 @@ export default function WalletPage() {
       setPortfolio(boot.portfolio);
       setAddress("");
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not load the sandbox wallet.");
+      setError(caught instanceof ApiError ? caught.message : "Could not load the sample wallet.");
     } finally {
       setLoading(false);
     }
@@ -88,7 +88,7 @@ export default function WalletPage() {
         </h1>
         <p className="lede">
           Paste any Solana address. NairaLink reads the public balances and prices each token in
-          naira — no connection, no signature, no custody.
+          naira — no connection, no signature, no funds held by us.
         </p>
 
         <form onSubmit={lookup} className="wallet-search">
@@ -108,7 +108,7 @@ export default function WalletPage() {
 
         <div className="row" style={{ marginTop: 10, flexWrap: "wrap", gap: 10 }}>
           <button className="btn btn-ghost btn-sm" type="button" onClick={() => void loadSandbox()}>
-            <RefreshCw size={13} /> Load sandbox wallet
+            <RefreshCw size={13} /> Load sample wallet
           </button>
           <button
             className="btn btn-ghost btn-sm"
@@ -141,7 +141,7 @@ export default function WalletPage() {
               <div>
                 <div className="row" style={{ gap: 8 }}>
                   <span className="chip chip-green">
-                    {sandbox ? "Sandbox wallet" : "Read-only wallet"}
+                    {sandbox ? "Sample wallet" : "Read-only wallet"}
                   </span>
                   {portfolio.label ? <span className="chip">{portfolio.label}</span> : null}
                 </div>
@@ -159,7 +159,7 @@ export default function WalletPage() {
             </div>
 
             <div className="wallet-address">
-              <span className="mono">{portfolio.address === "sandbox" ? "Sandbox · fixed demo balances" : portfolio.address}</span>
+              <span className="mono">{portfolio.address === "sandbox" ? "Sample wallet · fixed demo balances" : portfolio.address}</span>
               {portfolio.address !== "sandbox" ? (
                 <span className="tiny muted">{shortAddress(portfolio.address, 6)}</span>
               ) : null}
@@ -210,7 +210,7 @@ export default function WalletPage() {
 
             <div className="row" style={{ marginTop: 16, flexWrap: "wrap" }}>
               <Link className="btn btn-primary" to="/pay/demo">
-                Run a sandbox checkout <ArrowRight size={15} />
+                Open a test checkout <ArrowRight size={15} />
               </Link>
               <span className="tiny faint" style={{ display: "inline-flex", gap: 5, alignItems: "center" }}>
                 <ShieldCheck size={13} /> We never ask for your seed phrase.
@@ -229,7 +229,7 @@ export default function WalletPage() {
         {portfolio ? (
           <p className="tiny faint" style={{ marginTop: 12, lineHeight: 1.6 }}>
             {sandbox
-              ? "Sandbox balances are fixed demo values. Prices are live from CoinGecko where available."
+              ? "These balances are fixed demo values. Prices are live from CoinGecko where available."
               : "Balances are read from the public Solana blockchain. NairaLink cannot move funds from this wallet."}
           </p>
         ) : null}

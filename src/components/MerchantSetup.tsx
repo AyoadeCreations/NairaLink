@@ -110,7 +110,7 @@ export function MerchantSetup({
           <div>
             <div style={{ fontWeight: 650 }}>Just here to judge?</div>
             <div className="small muted">
-              Open the demo store. It has a seeded invoice, sample payments and a sandbox checkout.
+              Open the demo store. It has a seeded invoice, sample payments and a test checkout.
             </div>
           </div>
           <button className="btn btn-ghost" onClick={onDemo} type="button">
@@ -127,8 +127,8 @@ export function MerchantSetup({
         </div>
 
         <p className="tiny faint" style={{ marginTop: 18, lineHeight: 1.6 }}>
-          This hackathon build stores merchant profiles on its own server without authentication.
-          Use a demo payout address unless you are running it yourself.
+          This preview build stores merchant profiles on its own server without authentication.
+          Use a demo payout address unless you are running the server yourself.
         </p>
       </div>
     </main>

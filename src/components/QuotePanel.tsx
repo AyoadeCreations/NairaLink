@@ -39,16 +39,16 @@ export function QuotePanel({
     phase === "preparing"
       ? "Building the transaction…"
       : phase === "signing"
-        ? "Confirm in your wallet…"
+        ? "Approving in your wallet…"
         : phase === "verifying"
-          ? "Checking Solana…"
+          ? "Checking the payment…"
           : null;
 
   const buttonLabel =
     paying && phaseLabel
       ? phaseLabel
       : blocked
-        ? "This token can't settle"
+        ? "This token can't be used right now"
         : expired
           ? "Refresh this quote"
           : !enough
@@ -101,7 +101,7 @@ export function QuotePanel({
           <div className="metric-value">
             {quote.impactPct < 0.01 ? "<0.01%" : percent(quote.impactPct)}
           </div>
-          <div className="tiny faint">of the deepest pool's reserves</div>
+          <div className="tiny faint">based on live pool depth</div>
         </div>
       </div>
 
@@ -111,10 +111,10 @@ export function QuotePanel({
       >
         <div style={{ fontWeight: 700, fontSize: 14 }}>
           {blocked
-            ? "We can't settle this cleanly."
+            ? "This token can't settle cleanly right now."
             : quote.verdict === "caution"
-              ? "It will settle — with a caveat."
-              : "The exit is real. You can pay."}
+              ? "You can pay — with one caution."
+              : "You can pay with this token."}
         </div>
         <div className="small" style={{ marginTop: 4, lineHeight: 1.55 }}>
           {blocked
@@ -123,7 +123,7 @@ export function QuotePanel({
             : quote.verdict === "caution"
               ? warnings[0]?.detail ||
                 "This token has thin liquidity, but the payment can still go through."
-              : "The pool can absorb the trade and the token contract has no dangerous controls. Review the checks below."}
+              : "There is enough liquidity for this payment and the token has no dangerous controls. Review the checks below."}
         </div>
       </div>
 
@@ -153,7 +153,7 @@ export function QuotePanel({
 
       <div className="spread" style={{ marginTop: 10 }}>
         <div className="tiny faint" style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <Info size={12} /> You sign once. No custody.
+          <Info size={12} /> You approve it in your own wallet.
         </div>
         <button
           type="button"

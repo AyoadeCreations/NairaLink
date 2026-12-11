@@ -25,10 +25,13 @@ Positioning and copy pass (latest session) - this is deliberate, do not undo it:
 - The product is presented as a merchant checkout, not as a hackathon demo. Hackathon badges, "Coingecko API x Superteam" eyebrows and "built for the hackathon" footer copy were removed from the UI.
 - Every number that was hardcoded in marketing copy was deleted, because it was not live data and a judge could disprove it: "412 sellers this hour", "0.4% total cost", "$16.1M pool depth", "184.62 USDC settled this week", "0.02% price impact", "Rate locked 0:58". The landing card is now labelled EXAMPLE / Illustration / indicative and the only live figures on it come from `/api/preview`.
 - Jargon was reduced on the surfaces a first-time payer sees: "Sign once on Solana" -> "Approve in your wallet", "Any Solana token" -> "Supported tokens", "Live CoinGecko price" -> "Live market price", "Sandbox checkout" -> "Test payment. Live prices; settlement is simulated. No funds move."
+- The word "sandbox" no longer appears in any user-facing string. It was replaced with "test payment", "sample payment" or "test checkout" across `Checkout`, `Home`, `Wallet`, `Dashboard`, `ReceiptCard`, `MerchantSetup`, `ShareInvoiceSheet` and the server-side check label in `server/quote.ts`. Internal identifiers (`invoice.sandbox`, `/api/sandbox/*`, `SANDBOX-` signature prefix) are unchanged on purpose - do not rename those, the prefix is how sandbox payments are recognised.
+- Verdict wording was rewritten for a newcomer: "The exit is real. You can pay." -> "You can pay with this token.", "We can't settle this cleanly." -> "This token can't settle cleanly right now.", "Can't settle this" pill -> "Can't pay with this". "No custody" / "You sign once. No custody." was replaced with plain phrasing about approving in your own wallet.
+- The landing card's dead `Pay` button is now a real link to `/pay/demo`, and the hero secondary CTA reads "Try a sample payment".
 - CoinGecko attribution is still required and is kept in exactly two quiet places: the site footer link and the per-quote sources block in `QuotePanel`. Do not delete either to make the UI cleaner.
 - The honesty labels matter: the app has a sandbox path (live prices, simulated settlement) and a live path (wallet signature + on-chain verification). Never let copy blur them.
 
-Verified in that session: `npx tsc --noEmit` clean, `npm run build` clean.
+Verified in that session: `npx tsc --noEmit` clean, `npm run build` clean, and both `/` and `/pay/demo` re-checked in a browser - live naira rate rendering, no console errors, and `grep` confirms no user-facing "sandbox", "custody", "hackathon" or fabricated metric remains.
 
 NOT verified / known gaps - read these before claiming the product is live:
 

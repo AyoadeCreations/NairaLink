@@ -67,7 +67,7 @@ export default function HomePage() {
               Create a checkout link <ArrowUpRight size={17} />
             </Link>
             <Link className="btn btn-ghost" to="/pay/demo">
-              <Play size={15} /> Try the sandbox
+              <Play size={15} /> Try a sample payment
             </Link>
           </div>
           <div className="hero-trust">
@@ -137,9 +137,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            <button className="btn btn-primary btn-block" type="button" tabIndex={-1}>
+            <Link className="btn btn-primary btn-block" to="/pay/demo">
               Pay {naira(EXAMPLE_NGN)}
-            </button>
+            </Link>
             <div className="paycard-foot">
               <span>
                 <Clock3 size={12} /> Quote refreshes at checkout
@@ -196,9 +196,9 @@ export default function HomePage() {
             <h3>They review the quote</h3>
             <p>The checkout shows the token amount and estimated fees before the customer approves.</p>
             <div className="mini-meter">
-              <span>Price impact</span>
-              <span className="safe">Shown upfront</span>
-              <div className="meter"><i style={{ width: "6%" }} /></div>
+              <span>Amount, fees and impact</span>
+              <span className="safe">Before approval</span>
+              <div className="meter"><i style={{ width: "72%" }} /></div>
             </div>
           </article>
           <article className="flow-card">
@@ -299,7 +299,7 @@ export default function HomePage() {
             },
             {
               q: "Is this real money?",
-              a: "The sandbox uses live market data but simulates settlement; no funds move. A live payment requires a connected wallet and explicit approval for each transaction.",
+              a: "The sample payment uses live market data but simulates settlement, so no funds move. A real payment needs a connected wallet and your approval for each transaction.",
             },
           ].map((item) => (
             <details className="faq-item" key={item.q}>
@@ -326,7 +326,7 @@ export default function HomePage() {
             Create a link <ArrowRight size={16} />
           </Link>
           <Link className="btn btn-ghost" to="/pay/demo">
-            <Play size={15} /> Run the sandbox
+            <Play size={15} /> See a sample payment
           </Link>
         </div>
       </section>

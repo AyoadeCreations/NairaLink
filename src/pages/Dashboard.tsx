@@ -404,11 +404,11 @@ export default function DashboardPage() {
               </div>
               <p className="small muted" style={{ margin: "8px 0 12px", lineHeight: 1.55 }}>
                 Real CoinGecko quotes, fixed wallet balances and a simulated settlement. Share the
-                sandbox link to show the whole flow.
+                test link to show the whole flow.
               </p>
               <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
                 <Link className="btn btn-primary btn-sm" to="/pay/demo">
-                  Run sandbox checkout <ArrowRight size={13} />
+                  Open the test checkout <ArrowRight size={13} />
                 </Link>
                 {openInvoices[0] ? (
                   <button
