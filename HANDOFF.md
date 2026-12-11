@@ -1,6 +1,6 @@
 # HANDOFF.md - working state for the next engineer/agent
 
-Read this first, then `README.md`. This file is the state of the project as of the last session, including what is verified and what is not. Do not trust the summary alone: run the app.
+Read this first, then `README.md`. This file is the state of the project as of the last session, including what is verified and what is not. Do not trust the summary alone: run the app. If you are an agent resuming this work, the last three sections tell you what a judge still needs and how to continue from here.
 
 ## What NairaLink is
 
@@ -19,6 +19,16 @@ Works and has been exercised through the real UI:
 - Sandbox demo invoice at `/pay/demo` with simulated settlement.
 - Production build (`npm run build`) and a production `npm start` serving SPA + API.
 - Vercel deployment shape: `vercel.json` + `api/index.ts` serverless entry.
+
+Positioning and copy pass (latest session) - this is deliberate, do not undo it:
+
+- The product is presented as a merchant checkout, not as a hackathon demo. Hackathon badges, "Coingecko API x Superteam" eyebrows and "built for the hackathon" footer copy were removed from the UI.
+- Every number that was hardcoded in marketing copy was deleted, because it was not live data and a judge could disprove it: "412 sellers this hour", "0.4% total cost", "$16.1M pool depth", "184.62 USDC settled this week", "0.02% price impact", "Rate locked 0:58". The landing card is now labelled EXAMPLE / Illustration / indicative and the only live figures on it come from `/api/preview`.
+- Jargon was reduced on the surfaces a first-time payer sees: "Sign once on Solana" -> "Approve in your wallet", "Any Solana token" -> "Supported tokens", "Live CoinGecko price" -> "Live market price", "Sandbox checkout" -> "Test payment. Live prices; settlement is simulated. No funds move."
+- CoinGecko attribution is still required and is kept in exactly two quiet places: the site footer link and the per-quote sources block in `QuotePanel`. Do not delete either to make the UI cleaner.
+- The honesty labels matter: the app has a sandbox path (live prices, simulated settlement) and a live path (wallet signature + on-chain verification). Never let copy blur them.
+
+Verified in that session: `npx tsc --noEmit` clean, `npm run build` clean.
 
 NOT verified / known gaps - read these before claiming the product is live:
 
@@ -112,6 +122,24 @@ No `.env` is required; the app runs on the free CoinGecko public tier. See `.env
 4. Add tests for `quote-math.ts` and `buildQuote` verdicts - pure functions, cheap to cover.
 5. Add a minimal merchant secret/token so dashboards are not guessable by id.
 
-## Judging angle
+## The questions a judge is really asking, and our answer
 
-CoinGecko data must be core: it is, the NGN rate and pool depth are the quote. Solana must be meaningful: non-custodial USDC settlement verified on-chain. Runnable from README: yes. Mobile-first, understandable by a crypto newcomer: the copy avoids jargon and always shows naira first.
+Answer these in the 3-minute video and the README. Each one is a pass/fail in the rubric.
+
+| Judge's question | Our answer today | Evidence / gap |
+| --- | --- | --- |
+| Is this a real problem for a specific person? | A Nigerian merchant prices in naira; their customer holds SOL/WIF/JUP. Converting first costs a spread and a wait. | Strong. Say it in one sentence with the caterer example. |
+| Would that person use it next week? | Not yet - no real payment has completed and no merchant has used it. | Gap: run one real mainnet payment and record it. |
+| Is CoinGecko data doing work, or is it decoration? | It is the product: the naira rate, the token price and the pool depth decide the quote and can block the payment. | Good. Show the sources block expanding live. |
+| Could a wrapper do this? | A wrapper shows a price. We fail closed: stale rate = no quote, thin pool = caution, unsafe mint authority = blocked. | Gap: demonstrate a `blocked` token on screen. |
+| Is Solana integration meaningful? | Non-custodial. The payer signs; we verify the merchant's USDC delta on-chain before issuing a receipt. | Gap: unproven end to end (see gap 1). |
+| Does it run from the README? | Yes for the demo path. | Verify on a clean machine, not this one. |
+| Can a newcomer use it without help? | Naira first everywhere, one input, one button, no charts. | Gap: mobile-width pass and wallet-install flow were only partly exercised. |
+
+## Moving this project to another machine or agent
+
+What transfers through git: all source, `README.md`, `HANDOFF.md`, `vercel.json`, `api/index.ts`, `.env.example`.
+
+What does **not** transfer (intentionally gitignored): `.env` (no keys were ever committed), `data/store.json` (local demo state), `node_modules/`, `dist/`, `.npm-cache/`.
+
+To resume: `npm install && npm run dev`. It runs on the free CoinGecko public tier with no keys; re-enter anything from `.env.example` the new environment needs. The demo invoice seeds as `open` on a fresh checkout, so `/pay/demo` always starts with a live quote.

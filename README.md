@@ -1,6 +1,6 @@
 # NairaLink
 
-Merchants price in naira. Customers pay with any Solana token they already hold. The merchant is paid in USDC, straight to their own wallet.
+Merchants price in naira. Customers pay with a supported Solana token they already hold. The merchant is paid in USDC, straight to their own wallet.
 
 NairaLink is the checkout layer between a naira shop and a Solana wallet: it quotes a live naira rate, prices the swap against real pool depth, refuses trades that are unsafe, and verifies the payment on-chain before issuing a receipt.
 
@@ -8,7 +8,7 @@ NairaLink is the checkout layer between a naira shop and a Solana wallet: it quo
 
 **For the merchant** - create a store with a Solana payout address, set a naira price, share one link. No custody: USDC lands in the merchant's wallet, never in ours.
 
-**For the payer** - open the link, see the price in naira, pick any token in the wallet, review the real cost, sign once.
+**For the payer** - open the link, see the price in naira, pick a token in the wallet, review the estimated cost, approve in your wallet.
 
 ## CoinGecko does the pricing
 
@@ -18,7 +18,7 @@ CoinGecko is not decoration here - it is the price oracle for every quote:
 | --- | --- |
 | `/simple/price` (USDC + USDT -> NGN) | The naira rate. Mid-point of both stablecoins, so one bad print cannot move a price. |
 | `/simple/networks/solana/token_price` | USD price of the token the customer wants to spend. |
-| `/onchain/networks/solana/pools/{pool}` | Pool depth, 1h buys/sellers, 24h change - the data behind the "Safe to pay" verdict. |
+| `/onchain/networks/solana/tokens/{mint}/pools` | Pool depth, pool age, 1h buys/sellers - the data behind the go / caution / blocked verdict. |
 | public GeckoTerminal fallback | Degraded mode when a keyed pool lookup fails. |
 
 The quote engine converts NGN to USD, prices the trade against pool reserves (constant product + 0.3% fee + 0.4% buffer), then labels it **go**, **caution**, or **blocked** from price impact and pool depth. A stale or missing rate fails the quote rather than guessing.
@@ -85,7 +85,7 @@ npx vercel --prod   # production
 1. **Home** - a live naira quote priced from CoinGecko.
 2. **Start a store** - name and Solana payout address - dashboard.
 3. **New link** - 35,000 NGN - share sheet with QR and `/pay/...` URL.
-4. Open the link - naira amount, token picker, real cost, verdict.
+4. Open the link - naira amount, token picker, estimated cost, verdict.
 5. `/pay/demo` - press pay - receipt built from the locked quote.
 
 ## Project layout
