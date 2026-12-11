@@ -1,0 +1,117 @@
+# HANDOFF.md - working state for the next engineer/agent
+
+Read this first, then `README.md`. This file is the state of the project as of the last session, including what is verified and what is not. Do not trust the summary alone: run the app.
+
+## What NairaLink is
+
+A merchant checkout where the merchant prices in Nigerian naira and the customer pays with any supported Solana token. Merchant settles in USDC into their own wallet. Built for the CoinGecko x Superteam "Long Tail" hackathon, Consumer track.
+
+The product bet: a Lagos shop cannot ask a customer to "send 25.84 USDC" when the customer holds SOL. NairaLink quotes the customer's token at checkout against real CoinGecko market data and settles USDC.
+
+## Current status
+
+Works and has been exercised through the real UI:
+
+- Landing page with a live indicative quote from CoinGecko (`/api/preview`).
+- Merchant signup (business name + Solana payout wallet) -> dashboard.
+- Creating a checkout link (NGN amount + note) -> share sheet with QR and `/pay/:id` URL.
+- Checkout quote: verdict go/caution/blocked, token picker, real cost, locked rate, 90s TTL.
+- Sandbox demo invoice at `/pay/demo` with simulated settlement.
+- Production build (`npm run build`) and a production `npm start` serving SPA + API.
+- Vercel deployment shape: `vercel.json` + `api/index.ts` serverless entry.
+
+NOT verified / known gaps - read these before claiming the product is live:
+
+1. **A real wallet payment has never completed.** The test browser has no Phantom/Solflare extension, so `prepare` + browser signing + on-chain `confirm` has never run end to end with real funds. `/verify-signature.html` exists to test the injected-wallet path in a real browser.
+2. **No tests.** `npm test` currently runs zero tests.
+3. **No auth.** Anyone holding a merchant id can read that merchant's invoices/payments. Fine for a demo, not for real merchants.
+4. **Storage is per-instance.** Local JSON file in dev; on Vercel it falls back to `/tmp` unless Upstash/Vercel KV env vars are set.
+5. **No SSR/meta management.** Link previews on WhatsApp show the generic title.
+
+## Architecture
+
+One Express app serves the API. In dev, Vite proxies `/api` to it. In production/Vercel the same app also serves the built SPA from `dist/`.
+
+```
+src/            React 19 + React Router 7 app (Vite 6)
+  pages/Home.tsx        landing + live example quote
+  pages/Checkout.tsx    /pay/:id - the main surface
+  pages/Dashboard.tsx   /dashboard/:merchantId - links, stats, payments
+  pages/Wallet.tsx      connected wallet portfolio
+  components/QuotePanel, TokenPicker, ReceiptCard, ShareInvoiceSheet, ...
+  lib/api.ts            typed API client, ApiError
+  lib/wallet.tsx        injected wallet (Phantom/Solflare/Backpack) adapter
+  lib/demo-wallet.ts    deterministic burner wallet, dev only
+server/
+  index.ts      routes, view shaping, static SPA serving, error handler
+  coingecko.ts  rate + token info + onchain prices + pools, cached, attribution
+  quote.ts      buildQuote + preparePayment (the core logic)
+  quote-math.ts pure math: impact, fees, ceil division, verdict
+  jupiter.ts    Jupiter lite-api ExactOut quote and swap instruction
+  solana.ts     connection, mint security, USDC ATA, payment verification
+  portfolio.ts  wallet holdings priced in NGN
+  store.ts      merchants/invoices/payments, JSON file or KV backend
+  config.ts     env parsing, plan detection, constants
+  fixtures.ts   sandbox fallbacks (only used when CoinGecko is down)
+shared/types.ts shared API contract
+api/index.ts    Vercel entry, exports the same Express app
+```
+
+## How the quote works (`server/quote.ts`)
+
+1. `getRate()` - CoinGecko `/simple/price` for USDC and USDT in NGN, takes the midpoint. Cached; if CoinGecko fails the cache serves a stale copy, and if there is nothing at all `source: "fallback"`.
+2. Non-sandbox quotes **fail closed** when the rate is stale or fallback (`RATE_UNAVAILABLE`, 503). Never guess a price.
+3. Convert NGN to USD, compute what the merchant must receive in USDC (`ceil` to 6 decimals plus a 0.4% safety buffer).
+4. Price the customer's spend against pool reserves with constant product, 0.3% pool fee, then derive `impactPct`.
+5. Checks -> verdict: `blocked` if a hard check fails (no price, reserve too small, unsafe mint), `caution` on high impact, else `go`.
+6. Quote TTL is 90s; `prepare` re-reads the quote by id and refuses expired ones.
+
+CoinGecko endpoints used: `/simple/price` (NGN rate), `/simple/networks/solana/token_price` (spend-token USD price), `/onchain/.../pools` (depth, buys/sells, age) with the public GeckoTerminal host as the keyless path.
+
+## How payment works
+
+- `POST /api/invoices/:id/prepare` with `{quoteId, wallet}` returns a base64 transaction. Direct USDC transfer to the merchant ATA, or a Jupiter swap whose destination is that ATA.
+- The browser signs with the injected wallet (`signAndSendTransaction`).
+- `POST /api/invoices/:id/confirm` with the signature re-reads the transaction and verifies the merchant's USDC balance delta. The client is never trusted.
+- Sandbox invoices skip the chain entirely and record a `SANDBOX-*` signature.
+
+## API surface
+
+`GET /api/config`, `GET /api/health`, `GET /api/rate`, `GET /api/preview?ngn=`, `GET /api/sandbox/bootstrap`, `POST /api/sandbox/reset`, `POST /api/merchants`, `GET /api/merchants/:id`, `GET /api/merchants/:id/invoices`, `POST /api/merchants/:id/invoices`, `GET /api/merchants/:id/payments`, `GET /api/invoices/:id`, `GET /api/invoices/:id/quote?token=`, `GET /api/wallet/:owner/portfolio`, `POST /api/invoices/:id/prepare`, `POST /api/invoices/:id/confirm`.
+
+Errors are `{ error: { code, message } }`; the web client surfaces `code` and `message`.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # API :8787, web :5173
+npm run build      # typecheck + bundle
+npm start          # single server :8787
+```
+
+No `.env` is required; the app runs on the free CoinGecko public tier. See `.env.example` for keys, RPC and KV storage.
+
+## Deploy
+
+`vercel.json` runs `vite build`, publishes `dist/`, and mounts the API function from `api/index.ts` with `/api/:path*` rewrites. Recommended env vars: `COINGECKO_API_KEY` + `COINGECKO_PLAN=demo`, `SOLANA_RPC_URL`, optional `KV_REST_API_URL` + `KV_REST_API_TOKEN` for persistence.
+
+## Gotchas already paid for
+
+- `tsc --noEmit` and full `vite build` both take minutes on this machine. Run them in the background instead of waiting on a foreground call.
+- Never `app.listen` unconditionally in `server/index.ts`: on Vercel the module is imported as a function. The direct-run guard handles this.
+- With `NODE_ENV=production` (what `npm start` and Vercel set) the store falls back to a JSON file; on Vercel the filesystem is read-only except `/tmp`, hence `STORE_PATH` defaulting there.
+- The `₦` glyph overhangs its advance width in Instrument Serif. `src/components/NairaAmount.tsx` isolates it in a small sans span; do not replace it with a plain font string.
+- CoinGecko public tier rate-limits aggressively. A burst of quote refreshes can make `/api/health` report `source: "fallback"`, which makes real quotes fail closed with `RATE_UNAVAILABLE`. Adding a key fixes it.
+
+## What I would do next, in order
+
+1. Run one real payment end to end with Phantom on a funded mainnet wallet (or switch to devnet by making `solana.ts` RPC+mint configurable) and fix whatever breaks.
+2. Add `COINGECKO_API_KEY` (demo plan) to fix rate-limit flakes during judging.
+3. Persist the store with Upstash so a deploy survives restarts.
+4. Add tests for `quote-math.ts` and `buildQuote` verdicts - pure functions, cheap to cover.
+5. Add a minimal merchant secret/token so dashboards are not guessable by id.
+
+## Judging angle
+
+CoinGecko data must be core: it is, the NGN rate and pool depth are the quote. Solana must be meaningful: non-custodial USDC settlement verified on-chain. Runnable from README: yes. Mobile-first, understandable by a crypto newcomer: the copy avoids jargon and always shows naira first.
