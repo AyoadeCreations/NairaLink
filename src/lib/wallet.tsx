@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { Transaction, VersionedTransaction } from "@solana/web3.js";
+import { getWallets } from "@wallet-standard/app";
 
 type InjectedPublicKey = { toString(): string } | string;
 
@@ -37,6 +38,8 @@ export class WalletError extends Error {
 type WalletContextValue = {
   installed: boolean;
   name: string;
+  /** The wallet's own logo (a data URI it registers), or null if it has none. */
+  icon: string | null;
   address: string | null;
   connecting: boolean;
   connect: () => Promise<string | null>;
@@ -79,6 +82,23 @@ const decodeBase64 = (value: string): Uint8Array => {
   return bytes;
 };
 
+/* Wallets register their own name and logo through the Wallet Standard.
+   We only read the logo here; connecting and signing stay on the injected provider. */
+function useWalletIcon(name: string): string | null {
+  const [icon, setIcon] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const registry = getWallets();
+    const find = () => {
+      const match = registry.get().find((wallet) => wallet.name === name);
+      setIcon(match?.icon ?? null);
+    };
+    find();
+    return registry.on("register", find);
+  }, [name]);
+  return icon;
+}
+
 export function WalletProvider({ children }: { children: ReactNode }) {
   const [provider, setProvider] = useState<InjectedProvider | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -120,10 +140,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       return next;
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      if (/reject|denied|cancel/i.test(message)) {
+      const code = (error as { code?: unknown } | null)?.code;
+      if (/reject|denied|cancel/i.test(message) || code === 4001) {
         throw new WalletError("WALLET_REJECTED", "You cancelled the wallet request.");
       }
-      throw new WalletError("WALLET_CONNECT_FAILED", "Could not connect to your wallet.");
+      console.error("Wallet connect failed", error);
+      const detail = [message, code !== undefined ? `code ${String(code)}` : ""]
+        .filter(Boolean)
+        .join(", ");
+      throw new WalletError(
+        "WALLET_CONNECT_FAILED",
+        detail
+          ? `${providerName(detected)} could not connect: ${detail}`
+          : `${providerName(detected)} could not connect.`
+      );
     } finally {
       setConnecting(false);
     }
@@ -175,17 +205,21 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     [provider]
   );
 
+  const walletName = providerName(provider);
+  const icon = useWalletIcon(walletName);
+
   const value = useMemo<WalletContextValue>(
     () => ({
       installed: Boolean(provider),
-      name: providerName(provider),
+      name: walletName,
+      icon,
       address,
       connecting,
       connect,
       disconnect,
       signAndSend,
     }),
-    [address, connect, connecting, disconnect, provider, signAndSend]
+    [address, connect, connecting, disconnect, icon, provider, signAndSend, walletName]
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

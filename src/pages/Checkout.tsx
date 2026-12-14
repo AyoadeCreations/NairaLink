@@ -491,16 +491,24 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
 
                 {!invoice.sandbox && !wallet.address ? (
                   <div className="connect-box">
-                    <div className="connect-icon"><Wallet size={20} /></div>
+                    <div className="connect-icon">
+                      {wallet.icon ? (
+                        <img src={wallet.icon} alt="" width={38} height={38} />
+                      ) : (
+                        <Wallet size={20} />
+                      )}
+                    </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 650 }}>Connect your Solana wallet</div>
+                      <div style={{ fontWeight: 650 }}>
+                        {wallet.installed ? `Connect ${wallet.name}` : "Connect your Solana wallet"}
+                      </div>
                       <div className="tiny muted">
                         We read public balances only. Your keys never leave your wallet.
                       </div>
                     </div>
                     <button className="btn btn-primary btn-sm" onClick={handleConnect} type="button">
                       {wallet.connecting ? <Loader2 size={14} className="spin" /> : null}
-                      {wallet.connecting ? "Connecting" : "Connect"}
+                      {wallet.connecting ? "Connecting" : wallet.installed ? "Connect" : "Get a wallet"}
                     </button>
                   </div>
                 ) : null}
@@ -575,10 +583,21 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
 
       {installOpen ? (
         <Sheet
-          title="Get a Solana wallet"
-          subtitle="Any of these work with NairaLink."
+          title="Connect a Solana wallet"
+          subtitle="Paying from your phone? Open this page inside your wallet app."
           onClose={() => setInstallOpen(false)}
         >
+          <a
+            className="btn btn-primary btn-block"
+            href={phantomBrowseUrl(window.location.href)}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            <Smartphone size={16} /> Open this page in Phantom
+          </a>
+          <p className="tiny faint" style={{ margin: "14px 0 8px" }}>
+            No wallet yet? Install one of these, then come back to this page.
+          </p>
           <div className="wallet-options">
             <a href="https://phantom.app/download" target="_blank" rel="noreferrer noopener">
               <span className="wallet-option-mark">P</span>
@@ -605,15 +624,6 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
               <ExternalLink size={14} />
             </a>
           </div>
-          <a
-            className="btn btn-primary btn-block"
-            style={{ marginTop: 14 }}
-            href={phantomBrowseUrl(window.location.href)}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            <Smartphone size={16} /> Open this page in Phantom
-          </a>
           <Link
             className="btn btn-ghost btn-block"
             style={{ marginTop: 8 }}
