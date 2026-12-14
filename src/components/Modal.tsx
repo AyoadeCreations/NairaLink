@@ -50,14 +50,23 @@ export function Sheet({
 
 export function AttributionBadge() {
   return (
-    <a
-      className="tiny faint"
-      href="https://www.coingecko.com"
-      target="_blank"
-      rel="noreferrer noopener"
-      title="CoinGecko API — attribution required by the CoinGecko attribution guide"
-    >
-      Data by CoinGecko API
-    </a>
+    <span className="tiny faint">
+      Powered by{" "}
+      <a
+        href="https://www.coingecko.com/en/api/?utm_source=nairalink&utm_medium=referral"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        CoinGecko API
+      </a>
+      {" · "}On-chain data provided by{" "}
+      <a
+        href="https://www.geckoterminal.com/?utm_source=nairalink&utm_medium=referral"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        GeckoTerminal
+      </a>
+    </span>
   );
 }

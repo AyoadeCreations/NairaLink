@@ -222,7 +222,7 @@ export function QuotePanel({
             </p>
           ))}
           <p className="tiny faint" style={{ margin: "8px 0 0" }}>
-            Prices and naira rate by CoinGecko. Pool data refreshed live. Quote id {quote.id}.
+            Pool data refreshed live. Quote id {quote.id}.
           </p>
         </div>
       </details>
@@ -236,6 +236,24 @@ export function QuotePanel({
         </span>
         <span>₦{quote.rate.ngnPerUsd.toFixed(2)} per $1</span>
       </div>
+      <p className="tiny faint" style={{ margin: "8px 0 0" }}>
+        Price data by{" "}
+        <a
+          href="https://www.coingecko.com/?utm_source=nairalink&utm_medium=referral"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          CoinGecko
+        </a>
+        {" · "}On-chain data provided by{" "}
+        <a
+          href="https://www.geckoterminal.com/?utm_source=nairalink&utm_medium=referral"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          GeckoTerminal
+        </a>
+      </p>
     </div>
   );
 }
