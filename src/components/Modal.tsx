@@ -57,7 +57,7 @@ export function AttributionBadge() {
       rel="noreferrer noopener"
       title="CoinGecko API — attribution required by the CoinGecko attribution guide"
     >
-      Market data by CoinGecko
+      Data by CoinGecko API
     </a>
   );
 }
