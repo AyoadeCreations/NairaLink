@@ -26,6 +26,7 @@ import {
   merchantStats,
   recordPayment,
   resetDemoInvoice,
+  syncStore,
   updateMerchant,
   type Invoice,
   type Merchant,
@@ -51,6 +52,11 @@ app.use((_req, res, next) => {
 
 app.use("/api", (req, res, next) => {
   res.setHeader("cache-control", "no-store");
+  next();
+});
+
+app.use("/api", async (_req, _res, next) => {
+  await syncStore();
   next();
 });
 

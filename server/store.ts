@@ -194,27 +194,42 @@ async function writeRaw(text: string): Promise<void> {
   await fs.rename(temp, STORE_PATH);
 }
 
+function adopt(raw: string) {
+  const parsed = JSON.parse(raw) as StoreData;
+  if (!Array.isArray(parsed.merchants) || !Array.isArray(parsed.invoices)) {
+    throw new Error("Malformed store");
+  }
+  data = {
+    merchants: parsed.merchants,
+    invoices: parsed.invoices,
+    payments: parsed.payments || [],
+  };
+  if (!data.merchants.some((merchant) => merchant.id === "demo")) {
+    data.merchants.push(seed().merchants[0]);
+  }
+  if (!data.invoices.some((invoice) => invoice.id === "demo")) {
+    data.invoices.push(seed().invoices[0]);
+  }
+}
+
 async function load() {
   try {
-    const raw = await readRaw();
-    const parsed = JSON.parse(raw) as StoreData;
-    if (!Array.isArray(parsed.merchants) || !Array.isArray(parsed.invoices)) {
-      throw new Error("Malformed store");
-    }
-    data = {
-      merchants: parsed.merchants,
-      invoices: parsed.invoices,
-      payments: parsed.payments || [],
-    };
-    if (!data.merchants.some((merchant) => merchant.id === "demo")) {
-      data.merchants.push(seed().merchants[0]);
-    }
-    if (!data.invoices.some((invoice) => invoice.id === "demo")) {
-      data.invoices.push(seed().invoices[0]);
-    }
+    adopt(await readRaw());
   } catch {
     data = seed();
     await persist();
+  }
+}
+
+/* Serverless runs many instances, each with its own memory. With a shared KV
+   store, re-read it at the start of every API request so a merchant created on
+   one instance is visible on all of them. A failed read keeps the last copy. */
+export async function syncStore(): Promise<void> {
+  if (!useKv) return;
+  try {
+    adopt(await readRaw());
+  } catch {
+    /* KV empty or unreachable: keep serving the in-memory copy. */
   }
 }
 

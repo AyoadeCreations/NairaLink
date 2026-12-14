@@ -62779,27 +62779,36 @@ async function writeRaw(text) {
   await fs.writeFile(temp, text);
   await fs.rename(temp, STORE_PATH);
 }
+function adopt(raw) {
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed.merchants) || !Array.isArray(parsed.invoices)) {
+    throw new Error("Malformed store");
+  }
+  data = {
+    merchants: parsed.merchants,
+    invoices: parsed.invoices,
+    payments: parsed.payments || []
+  };
+  if (!data.merchants.some((merchant) => merchant.id === "demo")) {
+    data.merchants.push(seed().merchants[0]);
+  }
+  if (!data.invoices.some((invoice) => invoice.id === "demo")) {
+    data.invoices.push(seed().invoices[0]);
+  }
+}
 async function load() {
   try {
-    const raw = await readRaw();
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed.merchants) || !Array.isArray(parsed.invoices)) {
-      throw new Error("Malformed store");
-    }
-    data = {
-      merchants: parsed.merchants,
-      invoices: parsed.invoices,
-      payments: parsed.payments || []
-    };
-    if (!data.merchants.some((merchant) => merchant.id === "demo")) {
-      data.merchants.push(seed().merchants[0]);
-    }
-    if (!data.invoices.some((invoice) => invoice.id === "demo")) {
-      data.invoices.push(seed().invoices[0]);
-    }
+    adopt(await readRaw());
   } catch {
     data = seed();
     await persist();
+  }
+}
+async function syncStore() {
+  if (!useKv) return;
+  try {
+    adopt(await readRaw());
+  } catch {
   }
 }
 async function persist() {
@@ -62904,6 +62913,10 @@ app.use((_req, res, next) => {
 });
 app.use("/api", (req, res, next) => {
   res.setHeader("cache-control", "no-store");
+  next();
+});
+app.use("/api", async (_req, _res, next) => {
+  await syncStore();
   next();
 });
 var asString = (value, max = 200) => typeof value === "string" ? value.trim().slice(0, max) : "";
