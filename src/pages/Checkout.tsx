@@ -26,6 +26,7 @@ import { useWallet, WalletError, phantomBrowseUrl } from "../lib/wallet";
 import { Sheet } from "../components/Modal";
 import { TokenPicker } from "../components/TokenPicker";
 import { QuotePanel } from "../components/QuotePanel";
+import { TokenCheck } from "../components/TokenCheck";
 import { ReceiptCard } from "../components/ReceiptCard";
 
 type Phase = "idle" | "preparing" | "signing" | "verifying";
@@ -564,6 +565,8 @@ export default function CheckoutPage({ slugOverride }: { slugOverride?: string }
                     {error}
                   </div>
                 ) : null}
+
+                <TokenCheck invoiceId={invoice.id} />
 
                 <div className="data-foot" style={{ marginTop: 16 }}>
                   <span className="data-tag">Live market price</span>
